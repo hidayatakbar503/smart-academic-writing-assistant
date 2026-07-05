@@ -1,0 +1,60 @@
+<svg width="720" height="720" viewBox="0 0 720 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGlow" x1="122" y1="94" x2="582" y2="612" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E8F0E3"/>
+      <stop offset="0.55" stop-color="#DCE7D5"/>
+      <stop offset="1" stop-color="#E4D6C7"/>
+    </linearGradient>
+    <linearGradient id="cloakOuter" x1="221" y1="168" x2="514" y2="590" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#264B3F"/>
+      <stop offset="0.55" stop-color="#17352C"/>
+      <stop offset="1" stop-color="#5E4433"/>
+    </linearGradient>
+    <linearGradient id="cloakInner" x1="315" y1="220" x2="447" y2="518" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#476A5B"/>
+      <stop offset="1" stop-color="#8B684A"/>
+    </linearGradient>
+    <linearGradient id="penBody" x1="356" y1="108" x2="356" y2="495" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#202A2A"/>
+      <stop offset="0.4" stop-color="#2D3838"/>
+      <stop offset="1" stop-color="#81634C"/>
+    </linearGradient>
+    <linearGradient id="penMetal" x1="305" y1="153" x2="409" y2="192" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E1D5C8"/>
+      <stop offset="1" stop-color="#A7805A"/>
+    </linearGradient>
+    <radialGradient id="magicGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(363 502) rotate(90) scale(92 108)">
+      <stop stop-color="#D9B77B" stop-opacity="0.78"/>
+      <stop offset="1" stop-color="#D9B77B" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="128" y="96" width="464" height="541" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="26" stdDeviation="24" flood-color="#2E2A22" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <rect width="720" height="720" rx="48" fill="url(#bgGlow)"/>
+  <circle cx="534" cy="162" r="84" fill="#E9D8BE" fill-opacity="0.48"/>
+  <circle cx="172" cy="552" r="118" fill="#8AA387" fill-opacity="0.14"/>
+  <ellipse cx="358" cy="594" rx="156" ry="32" fill="#534337" fill-opacity="0.14"/>
+
+  <g filter="url(#shadow)">
+    <path d="M237 237C255 179 305 146 361 146C418 146 469 180 486 237L537 393C549 431 543 472 519 503L448 592H274L203 503C179 472 173 431 185 393L237 237Z" fill="url(#cloakOuter)"/>
+    <path d="M287 243C296 205 328 181 363 181C397 181 430 205 439 243L474 390C482 419 478 449 460 472L410 535H316L266 472C248 449 244 419 252 390L287 243Z" fill="url(#cloakInner)" fill-opacity="0.94"/>
+
+    <path d="M343 126C343 110 356 97 372 97C388 97 401 110 401 126V242H343V126Z" fill="#162120"/>
+    <rect x="335" y="139" width="74" height="298" rx="34" fill="url(#penBody)"/>
+    <rect x="317" y="150" width="110" height="29" rx="14.5" fill="url(#penMetal)"/>
+    <rect x="327" y="174" width="92" height="11" rx="5.5" fill="#8D6E53" fill-opacity="0.62"/>
+    <path d="M337 430H409L386 493C379 511 367 525 356 538C345 525 333 511 326 493L337 430Z" fill="#C8A27A"/>
+    <path d="M353 432H393L377 481C372 494 364 503 356 511C348 503 340 494 335 481L353 432Z" fill="#6D4A34"/>
+    <path d="M335 179C317 193 294 203 274 203C267 203 261 202 256 200" stroke="#D8C9B5" stroke-width="8" stroke-linecap="round"/>
+    <path d="M419 179C437 193 460 203 480 203C487 203 493 202 498 200" stroke="#D8C9B5" stroke-width="8" stroke-linecap="round"/>
+    <path d="M281 252C301 284 313 323 318 367" stroke="#A78C72" stroke-width="7" stroke-linecap="round" stroke-opacity="0.58"/>
+    <path d="M439 252C419 284 407 323 402 367" stroke="#A78C72" stroke-width="7" stroke-linecap="round" stroke-opacity="0.58"/>
+  </g>
+
+  <ellipse cx="363" cy="502" rx="128" ry="84" fill="url(#magicGlow)"/>
+  <path d="M362 454L370 474L392 476L376 490L381 512L362 500L343 512L348 490L332 476L354 474L362 454Z" fill="#E5C78D" fill-opacity="0.88"/>
+  <path d="M279 441C289 431 299 427 308 427" stroke="#B18C63" stroke-width="5" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M421 429C431 431 442 437 449 446" stroke="#B18C63" stroke-width="5" stroke-linecap="round" stroke-opacity="0.6"/>
+</svg>

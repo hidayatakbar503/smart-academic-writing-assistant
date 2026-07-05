@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-card hero-surface mb-5">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-6">
+      <p class="eyebrow">{{ t.tagline }}</p>
+      <h1 class="display-5 fw-semibold">{{ t.app_title }}</h1>
+      <p class="lead text-muted">{{ t.home_intro }}</p>
+      <div class="d-flex flex-wrap gap-3 mt-4">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('main.detector', ui_locale=ui_locale) }}">{{ t.start }}</a>
+        <a class="btn btn-outline-primary btn-lg" href="{{ url_for('main.humanizer_page', ui_locale=ui_locale) }}">{{ t.secondary_cta }}</a>
+      </div>
+      <p class="small text-muted mt-3">{{ t.disclaimer }}</p>
+    </div>
+    <div class="col-lg-6">
+      <div class="hero-visual-card">
+        <div class="hero-visual-copy">
+          <span class="hero-visual-kicker">{{ t.tools }}</span>
+          <h2>{{ t.hero_card_title }}</h2>
+          <p>{{ t.hero_card_body }}</p>
+        </div>
+        <div class="hero-visual-frame">
+          <img src="{{ url_for('static', filename='pen-cloak-hero.svg') }}" alt="A powerful pen wearing a cloak in a clean vector style">
+        </div>
+        <div class="hero-list mt-3">
+          <span class="hero-list-item">{{ t.hero_highlight_one }}</span>
+          <span class="hero-list-item">{{ t.hero_highlight_two }}</span>
+          <span class="hero-list-item">{{ t.hero_highlight_three }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="row g-4">
+  {% for card in feature_cards %}
+  <div class="col-md-6">
+    <a class="feature-card" href="{{ url_for(card.endpoint, ui_locale=ui_locale) }}">
+      <h3>{{ t[card.key] }}</h3>
+      <p>{{ t.feature_cards[card.key] }}</p>
+    </a>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

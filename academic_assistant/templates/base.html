@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="{{ ui_locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t.app_title }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg app-nav py-3">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="{{ url_for('main.home', ui_locale=ui_locale) }}">{{ t.app_title }}</a>
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto mb-3 mb-lg-0 align-items-lg-center">
+          <li class="nav-item">
+            <a class="nav-link {% if page_key == 'home' %}active{% endif %}" href="{{ url_for('main.home', ui_locale=ui_locale) }}">{{ t.home }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if page_key == 'detector' %}active{% endif %}" href="{{ url_for('main.detector', ui_locale=ui_locale) }}">{{ t.detector }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if page_key == 'humanizer' %}active{% endif %}" href="{{ url_for('main.humanizer_page', ui_locale=ui_locale) }}">{{ t.humanizer }}</a>
+          </li>
+        </ul>
+
+        <div class="language-toggle-wrap">
+          <div class="language-meta">
+            <span class="language-meta-label">{{ t.language_label }}</span>
+            <span class="language-meta-value">{{ 'Bahasa Indonesia' if ui_locale == 'id' else 'English' }}</span>
+          </div>
+          <button
+            type="button"
+            class="language-toggle {% if ui_locale == 'en' %}is-en{% endif %}"
+            id="languageToggle"
+            data-current-locale="{{ ui_locale }}"
+            data-id-url="{{ request.path }}?ui_locale=id"
+            data-en-url="{{ request.path }}?ui_locale=en"
+            aria-label="{{ t.language_label }}"
+          >
+            <span class="toggle-track">
+              <span class="toggle-option">ID</span>
+              <span class="toggle-option">EN</span>
+              <span class="toggle-thumb"></span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main class="container py-5">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    (function () {
+      const toggle = document.getElementById("languageToggle");
+      if (!toggle) return;
+
+      const preferred = localStorage.getItem("preferred-ui-locale");
+      const current = toggle.dataset.currentLocale;
+      const idUrl = toggle.dataset.idUrl;
+      const enUrl = toggle.dataset.enUrl;
+
+      if (!new URLSearchParams(window.location.search).has("ui_locale") && preferred && preferred !== current) {
+        window.location.replace(preferred === "en" ? enUrl : idUrl);
+        return;
+      }
+
+      toggle.addEventListener("click", function () {
+        const next = toggle.dataset.currentLocale === "id" ? "en" : "id";
+        localStorage.setItem("preferred-ui-locale", next);
+        window.location.href = next === "en" ? enUrl : idUrl;
+      });
+    }());
+  </script>
+</body>
+</html>

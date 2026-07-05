@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tool-shell">
+  <div class="row g-4 align-items-start">
+    <div class="col-xl-6 col-xxl-7">
+      <section class="panel-card">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+          <div>
+            <span class="section-kicker">{{ t.tools }}</span>
+            <h1 class="h3 mb-1">{% if page_key == "detector" %}{{ t.detector }}{% else %}{{ t.humanizer }}{% endif %}</h1>
+            <p class="text-muted mb-0">{{ t.disclaimer }}</p>
+          </div>
+          <span class="detected-pill">
+            {{ t.detected_badge }}:
+            {% if page_key == "detector" %}{{ form_data.detector_mode|upper }}{% else %}{{ form_data.tone|upper }}{% endif %}
+          </span>
+        </div>
+
+        <form method="post" class="d-grid gap-3 compact-form" id="analysisForm" enctype="multipart/form-data">
+          <input type="hidden" name="ui_locale" value="{{ ui_locale }}">
+          <div>
+            <label class="form-label" for="text">{{ t.input_text }}</label>
+            <textarea class="form-control text-input" id="text" name="text" rows="9" placeholder="{{ t.input_text }}">{{ form_data.text }}</textarea>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="language_selected">{{ t.language }}</label>
+              <select class="form-select" id="language_selected" name="language_selected">
+                <option value="id" {% if form_data.language_selected == 'id' %}selected{% endif %}>Bahasa Indonesia</option>
+                <option value="en" {% if form_data.language_selected == 'en' %}selected{% endif %}>English</option>
+                <option value="auto" {% if form_data.language_selected == 'auto' %}selected{% endif %}>{{ t.auto_detect }}</option>
+              </select>
+            </div>
+
+            {% if page_key == "detector" %}
+            <div class="col-md-6">
+              <label class="form-label" for="detector_mode">{{ t.detector_mode }}</label>
+              <select class="form-select" id="detector_mode" name="detector_mode">
+                <option value="local" {% if form_data.detector_mode == 'local' %}selected{% endif %}>{{ t.local_only }}</option>
+                <option value="api" {% if form_data.detector_mode == 'api' %}selected{% endif %}>{{ t.api_only }}</option>
+                <option value="hybrid" {% if form_data.detector_mode == 'hybrid' %}selected{% endif %}>{{ t.hybrid_mode }}</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <div class="upload-card">
+                <div class="mb-2">
+                  <label class="form-label mb-1" for="file">{{ t.file_upload_title }}</label>
+                  <p class="form-text mb-0">{{ t.upload_help }}</p>
+                </div>
+                <input class="form-control" type="file" id="file" name="file" accept=".pdf,.docx">
+              </div>
+            </div>
+            {% endif %}
+
+            {% if page_key == "humanizer" %}
+            <div class="col-md-6">
+              <label class="form-label" for="tone">{{ t.tone }}</label>
+              <select class="form-select" id="tone" name="tone">
+                <option value="formal" {% if form_data.tone == 'formal' %}selected{% endif %}>{{ t.formal }}</option>
+                <option value="casual" {% if form_data.tone == 'casual' %}selected{% endif %}>{{ t.casual }}</option>
+              </select>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-primary btn-action" type="submit">
+              {% if page_key == "humanizer" %}{{ t.rewrite }}{% else %}{{ t.analyze }}{% endif %}
+            </button>
+            {% if page_key == "detector" %}
+            <button class="btn btn-outline-primary btn-action" type="submit" formaction="{{ url_for('main.detect_file') }}">{{ t.analyze_file }}</button>
+            {% endif %}
+            <button class="btn btn-outline-secondary btn-action" type="button" id="clearToolForm">{{ t["clear"] }}</button>
+          </div>
+
+          <div class="loading-indicator d-none" id="loadingIndicator">
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>{{ t.loading }}</span>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="col-xl-6 col-xxl-5">
+      <section class="panel-card result-panel" id="resultPanel" data-has-result="{% if result %}true{% else %}false{% endif %}">
+        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+          <div>
+            <h2 class="h5 mb-1">{{ t.results }}</h2>
+            <p class="result-density-note mb-0">{{ t.result_density_note }}</p>
+          </div>
+          {% if result and result.meta %}
+          <span class="status-pill {% if result.meta.api_used %}live{% else %}fallback{% endif %}">
+            {% if result.meta.api_used %}{{ t.api_status_live }}{% else %}{{ t.api_status_local }}{% endif %}
+          </span>
+          {% endif %}
+        </div>
+
+        <div id="resultContent">
+          {% if result %}
+          <div class="result-summary">
+            <p class="small mb-1">{{ t.summary }}</p>
+            <h3 class="h5">{{ result.summary }}</h3>
+            <div class="meta-row">
+              <span>{{ t.selected_language }}: {{ form_data.language_selected|upper }}</span>
+              <span>{{ t.detected_language }}: {{ result.language_detected|upper }}</span>
+            </div>
+          </div>
+
+          {% if result.probability is defined %}
+          {% set prob = result.combined_probability if result.combined_probability is defined else result.probability %}
+          {% if prob < 45 %}
+            {% set probability_label = t.human_label %}
+            {% set probability_color = '#2f7d44' %}
+          {% elif prob < 70 %}
+            {% set probability_label = t.mixed_label %}
+            {% set probability_color = '#b7791f' %}
+          {% else %}
+            {% set probability_label = t.ai_label %}
+            {% set probability_color = '#b6453c' %}
+          {% endif %}
+          <div class="probability-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div>
+                <p class="small mb-1">{{ t.final_probability }}</p>
+                <h3 class="h5 mb-0">{{ prob }}% {{ probability_label }}</h3>
+              </div>
+              <span class="probability-badge" style="--probability-color: {{ probability_color }}">{{ probability_label }}</span>
+            </div>
+            <div class="score-stack">
+              <div class="metric-card">
+                <span>{{ t.local_probability }}</span>
+                <strong>{{ result.local_probability if result.local_probability is defined else '-' }}{% if result.local_probability is defined %}%{% endif %}</strong>
+              </div>
+              <div class="metric-card">
+                <span>{{ t.api_probability }}</span>
+                <strong>{% if result.api_probability is not none %}{{ result.api_probability }}%{% else %}-{% endif %}</strong>
+              </div>
+              <div class="metric-card">
+                <span>{{ t.final_probability }}</span>
+                <strong>{{ prob }}%</strong>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="probabilityChart" data-probability="{{ prob }}" data-color="{{ probability_color }}"></canvas>
+            </div>
+            <div class="progress soft-progress mt-3" role="progressbar" aria-valuenow="{{ prob }}" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" style="width: {{ prob }}%; background-color: {{ probability_color }};"></div>
+            </div>
+          </div>
+          {% endif %}
+
+          {% if result.source_name %}
+          <div class="metric-card">
+            <span>{{ t.source_file }}</span>
+            <strong>{{ result.source_name }}</strong>
+          </div>
+          {% endif %}
+
+          {% if result.rewrites is defined %}
+          <div class="result-block">
+            <h3 class="h6 mb-3">{{ t.rewritten_output }}</h3>
+            {% for item in result.rewrites %}
+            <article class="rewrite-card {% if not loop.last %}mb-3{% endif %}">
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                <h3 class="h6 mb-0">{{ item.tone|title }}</h3>
+                {% if result.meta and result.meta.model %}
+                <span class="mini-meta">{{ t.rewrite_model }}: {{ result.meta.model }}</span>
+                {% endif %}
+              </div>
+              <p class="mb-0">{{ item.text }}</p>
+            </article>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          {% if result.highlights %}
+          <div class="result-block">
+            <h3 class="h6 mb-2">{{ t.suspicious_sentences }}</h3>
+            <div class="scroll-box">
+              {% for item in result.highlights %}
+              <div class="highlight-item">
+                <p class="mb-1">{{ item.sentence }}</p>
+                <small class="text-muted">{{ item.score if item.score is defined else item.note }}</small>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if result.sentence_map %}
+          <div class="result-block">
+            <h3 class="h6 mb-2">{{ t.highlighted_text }}</h3>
+            <div class="text-map-box">
+              {% for item in result.sentence_map %}
+              <span class="sentence-chip {{ item.css_class }}" title="{{ item.label }} - {{ item.probability }}%">{{ item.text }}</span>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if result.suggestions %}
+          <div class="result-block">
+            <h3 class="h6 mb-2">{{ t.suggestions }}</h3>
+            <div class="suggestion-scroll">
+              <ul class="mb-0 suggestion-list">
+                {% for suggestion in result.suggestions %}
+                <li>{{ suggestion }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+          {% endif %}
+
+          {% if result.warnings %}
+          <div class="result-block">
+            <h3 class="h6 mb-2">{{ t.warnings }}</h3>
+            <ul class="mb-0 suggestion-list">
+              {% for warning in result.warnings %}
+              <li>{{ warning }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+
+          {% if result.meta and result.meta.api_reasoning %}
+          <div class="result-block">
+            <h3 class="h6 mb-2">{{ t.api_reasoning }}</h3>
+            <p class="mb-0">{{ result.meta.api_reasoning }}</p>
+          </div>
+          {% endif %}
+
+          {% if result.extracted_text_preview %}
+          <div class="result-block">
+            <h3 class="h6 mb-2">{{ t.text_preview }}</h3>
+            <div class="preview-box">{{ result.extracted_text_preview }}</div>
+          </div>
+          {% endif %}
+          {% else %}
+          <div class="empty-result" id="emptyResult">
+            <p class="text-muted mb-0">{% if page_key == "detector" %}{{ t.empty_detector }}{% else %}{{ t.empty_humanizer }}{% endif %}</p>
+          </div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const clearButton = document.getElementById("clearToolForm");
+    const form = document.getElementById("analysisForm");
+    const resultPanel = document.getElementById("resultPanel");
+    const resultContent = document.getElementById("resultContent");
+    const textArea = document.getElementById("text");
+    const languageSelect = document.getElementById("language_selected");
+    const toneSelect = document.getElementById("tone");
+    const detectorModeSelect = document.getElementById("detector_mode");
+    const fileInput = document.getElementById("file");
+    const loadingIndicator = document.getElementById("loadingIndicator");
+
+    if (clearButton && form && resultPanel && resultContent && textArea) {
+      clearButton.addEventListener("click", function () {
+        form.reset();
+        textArea.value = "";
+        if (languageSelect) languageSelect.value = "id";
+        if (toneSelect) toneSelect.value = "formal";
+        if (detectorModeSelect) detectorModeSelect.value = "hybrid";
+        if (fileInput) fileInput.value = "";
+        resultPanel.dataset.hasResult = "false";
+        resultContent.innerHTML = '<div class="empty-result"><p class="text-muted mb-0">{% if page_key == "detector" %}{{ t.empty_detector }}{% else %}{{ t.empty_humanizer }}{% endif %}</p></div>';
+      });
+    }
+
+    if (form && loadingIndicator) {
+      form.addEventListener("submit", function () {
+        loadingIndicator.classList.remove("d-none");
+      });
+    }
+
+    const canvas = document.getElementById("probabilityChart");
+    if (canvas && window.Chart) {
+      const probability = Number(canvas.dataset.probability || "0");
+      const color = canvas.dataset.color || "#b7791f";
+      new Chart(canvas, {
+        type: "bar",
+        data: {
+          labels: ["{{ t.ai_label }}"],
+          datasets: [{
+            data: [probability],
+            backgroundColor: color,
+            borderRadius: 14,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: false }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { display: false }
+            },
+            y: {
+              min: 0,
+              max: 100,
+              ticks: { stepSize: 25 },
+              grid: { color: "rgba(148, 163, 184, 0.18)" },
+              border: { display: false }
+            }
+          }
+        }
+      });
+    }
+  }());
+</script>
+{% endblock %}

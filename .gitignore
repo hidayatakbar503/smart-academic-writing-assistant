@@ -1,0 +1,27 @@
+# Environment
+.env
+
+# Virtual Environment
+.venv/
+venv/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+
+# VSCode
+.vscode/
+
+# Git
+.git/
+
+# Database
+*.db
+*.sqlite3
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Build cache
+.pytest_cache/

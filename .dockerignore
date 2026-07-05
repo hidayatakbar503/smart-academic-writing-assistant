@@ -1,0 +1,35 @@
+# Virtual Environment
+
+.venv/
+venv/
+
+# Git
+
+.git/
+.gitignore
+
+# Environment
+
+.env
+
+# Python Cache
+
+**pycache**/
+\*.py[cod]
+
+# IDE
+
+.vscode/
+
+# OS
+
+Thumbs.db
+.DS_Store
+
+# Testing
+
+.pytest_cache/
+
+# Jangan ikut copy database lokal
+
+instance/
